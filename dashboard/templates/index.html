@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AquaScan — Water Testing Station</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">〜</span>
+    <div class="brand-text">
+      <span class="brand-name">AquaScan</span>
+      <span class="brand-sub">Water Testing Station</span>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button type="button" class="dummy-toggle-btn" id="dummyToggleBtn">Dummy data: off</button>
+    <div class="status-pill" id="sourcePill"><span class="status-dot"></span>waiting for data…</div>
+  </div>
+</header>
+
+<div class="wave-divider" aria-hidden="true">
+  <svg viewBox="0 0 1200 40" preserveAspectRatio="none">
+    <path d="M0,20 C 100,0 200,40 300,20 C 400,0 500,40 600,20 C 700,0 800,40 900,20 C 1000,0 1100,40 1200,20" />
+  </svg>
+</div>
+
+<main>
+
+  <section class="process-row">
+    <div class="process-step">
+      <span class="step-num">01</span>
+      <h3>IoT Sensors</h3>
+      <p>TDS · Turbidity · pH · DO · ORP · Temp</p>
+    </div>
+    <span class="process-arrow">→</span>
+    <div class="process-step">
+      <span class="step-num">02</span>
+      <h3>Computer Vision</h3>
+      <p>Detects algae, debris, discoloration</p>
+    </div>
+    <span class="process-arrow">→</span>
+    <div class="process-step">
+      <span class="step-num">03</span>
+      <h3>Fusion Logic</h3>
+      <p>Combines both into one verdict</p>
+    </div>
+  </section>
+
+  <section class="reading-grid">
+    <div class="reading-card" id="tdsCard">
+      <div class="gauge" data-gauge="tds"><svg viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="52"/><circle class="gauge-dot" cx="60" cy="8" r="4"/></svg>
+        <div class="gauge-center"><span class="reading-value" id="tdsValue">—</span><span class="reading-unit">ppm</span></div>
+      </div>
+      <span class="reading-label">TDS</span>
+      <span class="reading-range">safe ≤ 500</span>
+      <span class="reading-flag" id="tdsFlag"></span>
+    </div>
+
+    <div class="reading-card" id="turbidityCard">
+      <div class="gauge" data-gauge="turbidity"><svg viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="52"/><circle class="gauge-dot" cx="60" cy="8" r="4"/></svg>
+        <div class="gauge-center"><span class="reading-value" id="turbidityValue">—</span><span class="reading-unit">NTU</span></div>
+      </div>
+      <span class="reading-label">Turbidity</span>
+      <span class="reading-range">safe ≤ 5</span>
+      <span class="reading-flag" id="turbidityFlag"></span>
+    </div>
+
+    <div class="reading-card" id="phCard">
+      <div class="gauge" data-gauge="ph"><svg viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="52"/><circle class="gauge-dot" cx="60" cy="8" r="4"/></svg>
+        <div class="gauge-center"><span class="reading-value" id="phValue">—</span><span class="reading-unit">pH</span></div>
+      </div>
+      <span class="reading-label">pH</span>
+      <span class="reading-range">safe 6.5–8.5</span>
+      <span class="reading-flag" id="phFlag"></span>
+    </div>
+
+    <div class="reading-card" id="tempCard">
+      <div class="gauge" data-gauge="temperature"><svg viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="52"/><circle class="gauge-dot" cx="60" cy="8" r="4"/></svg>
+        <div class="gauge-center"><span class="reading-value" id="tempValue">—</span><span class="reading-unit">°C</span></div>
+      </div>
+      <span class="reading-label">Temperature</span>
+      <span class="reading-range">reference</span>
+      <span class="reading-flag" id="tempFlag"></span>
+    </div>
+
+    <div class="reading-card" id="doCard">
+      <div class="gauge" data-gauge="do"><svg viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="52"/><circle class="gauge-dot" cx="60" cy="8" r="4"/></svg>
+        <div class="gauge-center"><span class="reading-value" id="doValue">—</span><span class="reading-unit">mg/L</span></div>
+      </div>
+      <span class="reading-label">Dissolved O₂</span>
+      <span class="reading-range">safe ≥ 5.0</span>
+      <span class="reading-flag" id="doFlag"></span>
+    </div>
+
+    <div class="reading-card" id="orpCard">
+      <div class="gauge" data-gauge="orp"><svg viewBox="0 0 120 120"><circle class="gauge-track" cx="60" cy="60" r="52"/><circle class="gauge-dot" cx="60" cy="8" r="4"/></svg>
+        <div class="gauge-center"><span class="reading-value" id="orpValue">—</span><span class="reading-unit">mV</span></div>
+      </div>
+      <span class="reading-label">ORP</span>
+      <span class="reading-range">safe 200–600</span>
+      <span class="reading-flag" id="orpFlag"></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <span class="eyebrow">Trend</span>
+    <h2>Live readings history</h2>
+    <canvas id="historyChart" height="90"></canvas>
+    <p class="empty-note" id="historyEmptyNote">No readings yet — waiting for sensor data…</p>
+  </section>
+
+  <section class="panel">
+    <span class="eyebrow">Vision Model</span>
+    <h2>Analyze a water sample</h2>
+    <p class="hint">Upload a photo, or use your webcam to capture one live.</p>
+
+    <div class="mode-tabs">
+      <button type="button" class="tab-btn active" id="uploadTabBtn">Upload Photo</button>
+      <button type="button" class="tab-btn" id="webcamTabBtn">Use Webcam</button>
+    </div>
+
+    <form id="uploadForm" class="mode-section">
+      <input type="file" id="imageInput" accept="image/*" required>
+      <button type="submit">Run Analysis</button>
+    </form>
+
+    <div id="webcamSection" class="mode-section" style="display:none;">
+      <div class="webcam-stack">
+        <video id="webcamVideo" autoplay playsinline></video>
+      </div>
+      <div class="webcam-controls">
+        <button type="button" id="startWebcamBtn">Start Camera</button>
+        <button type="button" id="captureBtn" style="display:none;">Capture &amp; Analyze</button>
+      </div>
+    </div>
+
+    <div id="analysisError" class="error-text"></div>
+
+    <div class="image-preview-wrap" id="imagePreviewWrap" style="display:none;">
+      <div class="canvas-stack">
+        <img id="previewImg" alt="Uploaded water sample">
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+      <ul class="detections-list" id="detectionsList"></ul>
+    </div>
+  </section>
+
+  <section class="panel verdict-panel" id="verdictPanel" style="display:none;">
+    <span class="eyebrow">Fusion Verdict</span>
+    <div class="verdict-badge" id="verdictBadge">
+      <span class="verdict-icon" id="verdictIcon"></span>
+      <span id="verdictText">—</span>
+    </div>
+    <ul class="issues-list" id="issuesList"></ul>
+  </section>
+
+</main>
+
+<footer>
+  <span>Intelligent Water Quality Monitoring &amp; Contamination Detection — Final Year Project</span>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
